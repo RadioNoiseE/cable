@@ -90,5 +90,8 @@ bar {
     }
 }
 
-exec zako -d ~/.dictionary
+exec dinitctl --user setenv WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+
+exec zako -d ~/.cangjie
 exec wlsunset -l 43.1 -L -89.4
