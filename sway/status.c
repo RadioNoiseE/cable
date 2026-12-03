@@ -24,7 +24,7 @@ int main() {
   for (;;) {
     s = time(0);
     strftime(d, 32, "%a %b %d %T", localtime(&s));
-    printf("%s (Bat %s, Car %s)\n", d,
+    printf("%s (Pwr %s, Car %s)\n", d,
            c("/sys/class/power_supply/BAT0/capacity", b),
            c("/sys/class/net/wlp0s20f3/carrier", n));
     fflush(stdout);
