@@ -2,37 +2,44 @@
 #include <stdio.h>
 #include <time.h>
 
+static int cat(const char *path, int *out) {
+  FILE *f = fopen(path, "r");
+  if (!f)
+    return 0;
+  int ok = fscanf(f, "%d", out) == 1;
+  fclose(f);
+  return ok;
+}
+
+static const char *fmt(char *buf, size_t len, int ok, int v) {
+  if (ok)
+    snprintf(buf, len, "%d", v);
+  else
+    snprintf(buf, len, "?");
+  return buf;
+}
+
 int main(void) {
-  char date[64];
-  FILE *node;
-  int battery;
-  int carrier;
-
+  char date[64], bat[16], car[16];
   struct timespec wake;
-
-  clock_gettime(CLOCK_MONOTONIC, &wake);
-  wake.tv_sec += 1;
-  wake.tv_nsec = 0;
+  int v;
 
   for (;;) {
-    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL);
-
     time_t now = time(NULL);
     strftime(date, sizeof(date), "%a %b %d %T", localtime(&now));
 
-    if ((node = fopen("/sys/class/power_supply/BAT0/capacity", "r"))) {
-      fscanf(node, "%d", &battery);
-      fclose(node);
-    }
+    int bat_ok = cat("/sys/class/power_supply/BAT0/capacity", &v);
+    fmt(bat, sizeof(bat), bat_ok, v);
 
-    if ((node = fopen("/sys/class/net/wlan0/carrier", "r"))) {
-      fscanf(node, "%d", &carrier);
-      fclose(node);
-    }
+    int car_ok = cat("/sys/class/net/wlan0/carrier", &v);
+    fmt(car, sizeof(car), car_ok, v);
 
-    printf("%s (Pwr %d, Car %d)\n", date, battery, carrier);
+    printf("%s (Bat %s, Car %s)\n", date, bat, car);
     fflush(stdout);
 
-    wake.tv_sec++;
+    clock_gettime(CLOCK_REALTIME, &wake);
+    wake.tv_sec += 1;
+    wake.tv_nsec = 0;
+    clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &wake, NULL);
   }
 }
