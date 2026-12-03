@@ -1,45 +1,35 @@
 #define _POSIX_C_SOURCE 200112L
+
 #include <stdio.h>
 #include <time.h>
 
-static int cat(const char *path, int *out) {
-  FILE *f = fopen(path, "r");
-  if (!f)
-    return 0;
-  int ok = fscanf(f, "%d", out) == 1;
-  fclose(f);
-  return ok;
-}
+#define R return
+#define C CLOCK_REALTIME
 
-static const char *fmt(char *buf, size_t len, int ok, int v) {
-  if (ok)
-    snprintf(buf, len, "%d", v);
-  else
-    snprintf(buf, len, "?");
-  return buf;
-}
+typedef char *S;
 
-int main(void) {
-  char date[64], bat[16], car[16];
-  struct timespec wake;
+static S c(S p, S b) {
+  FILE *f = fopen(p, "r");
   int v;
+  S r = f && 1 == fscanf(f, "%d", &v) ? sprintf(b, "%d", v), b : "?";
+  if (f)
+    fclose(f);
+  R r;
+}
 
+int main() {
+  char d[32], b[12], n[12];
+  time_t s;
+  struct timespec w;
   for (;;) {
-    time_t now = time(NULL);
-    strftime(date, sizeof(date), "%a %b %d %T", localtime(&now));
-
-    int bat_ok = cat("/sys/class/power_supply/BAT0/capacity", &v);
-    fmt(bat, sizeof(bat), bat_ok, v);
-
-    int car_ok = cat("/sys/class/net/wlan0/carrier", &v);
-    fmt(car, sizeof(car), car_ok, v);
-
-    printf("%s (Bat %s, Car %s)\n", date, bat, car);
+    s = time(0);
+    strftime(d, 32, "%a %b %d %T", localtime(&s));
+    printf("%s (Bat %s, Car %s)\n", d,
+           c("/sys/class/power_supply/BAT0/capacity", b),
+           c("/sys/class/net/wlp0s20f3/carrier", n));
     fflush(stdout);
-
-    clock_gettime(CLOCK_REALTIME, &wake);
-    wake.tv_sec += 1;
-    wake.tv_nsec = 0;
-    clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &wake, NULL);
+    clock_gettime(C, &w);
+    w = (struct timespec){w.tv_sec + 1};
+    clock_nanosleep(C, TIMER_ABSTIME, &w, 0);
   }
 }
