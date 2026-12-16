@@ -474,7 +474,7 @@ int main(int argc, char **argv) {
       have += f->state == DONE ? f->size : f->have;
     }
     if (now != shown) {
-      fprintf(stderr, "\r%.2f / %.2f GB, %d files left", have / 1e9,
+      fprintf(stderr, "\r%.2f / %.2f GB, %d files left\033[K", have / 1e9,
               total / 1e9, left);
       shown = now;
     }
