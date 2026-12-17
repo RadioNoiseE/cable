@@ -14,7 +14,7 @@ launch() {
         echo "$self: no game in $game, run '$self update' first" >&2
         exit 1
     fi
-    cd "$game" && exec wine ./Arknights.exe
+    cd "$game" && exec env -u DISPLAY wine ./Arknights.exe
 }
 
 case "${1:-launch}" in
